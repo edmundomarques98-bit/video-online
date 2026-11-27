@@ -32,6 +32,10 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:transparent}
 #pctLbl{top:1080px;font-size:64px}
 #logo{left:150px;top:1250px;width:780px}
 #zap{left:250px;top:1060px;width:580px}
+.preco{left:600px;top:1300px;width:440px;filter:drop-shadow(0 14px 24px rgba(0,0,0,.6))}
+.nome{left:40px;top:1345px;width:540px;font-weight:800;font-size:46px;line-height:1.12;color:#fff;text-shadow:0 3px 0 #000,0 0 18px rgba(0,0,0,.9)}
+.nome b{color:var(--g1);font-weight:800}
+.valid{top:1610px;padding:0 60px;text-align:center;font-weight:800;font-size:23px;line-height:1.25;color:rgba(255,255,255,.9);text-shadow:0 2px 0 #000,0 0 10px rgba(0,0,0,.9);white-space:normal}
 .chip{display:inline-block;margin:0 10px;padding:12px 30px;border-radius:999px;background:linear-gradient(180deg,var(--g1),var(--g2) 50%,var(--g3));color:#120d03;font-size:64px}
 </style>
 <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
@@ -72,15 +76,15 @@ window.DURATION = MAPA.duration;
 
 // ---------------- roteiro (tempos do vídeo já cortado) ----------------
 const OBJ = [   // modelo 3D, entrada, saída
-  ['cimento', 11.15, 12.8], ['tinta', 12.8, 15.2], ['ceramica', 15.25, 17.4], ['fechadura', 17.45, 18.9],
+  ['cimento', 11.0, 12.85], ['tinta', 12.85, 15.25], ['ceramica', 15.25, 17.45], ['fechadura', 17.45, 19.25],
   ['dinheiro', 42.15, 44.65], ['cartao', 44.75, 48.0], ['carne', 48.75, 52.6],
 ];
 const TXT = [   // texto (palavras dele), subtítulo, entrada, saída, posição
-  ['O cimento mais barato', 'da cidade', 11.15, 12.8],
-  ['Tinta', 'com preços espetaculares', 12.8, 15.2],
-  ['Cerâmica', '', 15.25, 17.4],
-  ['Fechadura', '', 17.45, 18.9],
-  ['A loja toda', 'com ofertas', 18.9, 21.15, 'mid'],
+  ['O cimento mais barato', 'da cidade', 11.0, 12.85, 'top'],
+  ['Tinta', 'com preços espetaculares', 12.85, 15.25, 'top'],
+  ['Cerâmica', '', 15.25, 17.45, 'top'],
+  ['Fechadura', '', 17.45, 19.25, 'top'],
+  ['A loja toda', 'com ofertas', 19.25, 21.15, 'mid'],
   ['Pronta entrega', '', 28.3, 31.7, 'top'],
   ['Você comprou,', 'você recebe no mesmo momento', 29.55, 31.7, 'none'],
   ['Tudo a pronta entrega', '', 32.55, 35.0, 'mid'],
@@ -95,6 +99,19 @@ const PCT = { a: 21.2, b: 23.85, steps: [[22.15, '20%'], [22.78, '15%'], [23.36,
 const LOGO = [23.85, 24.95];
 const ZAP = [56.35, 59.35];
 const CHIPS = [59.35, MAPA.duration];
+// ofertas (textos copiados das artes do cliente)
+const OFERTAS = [
+  ['cimento', 11.0, 12.85, 'Cimento 50Kg <b>Mizu</b>', 'Ofertas válidas dias 27 e 28 de novembro de 2026 ou enquanto durarem os estoques.'],
+  ['tinta', 12.85, 15.25, 'Tinta acrílica Hiper D+ Economica <b>Hipercor</b>', 'Ofertas válidas dias 27 e 28 de novembro de 2026 ou enquanto durarem os estoques.'],
+  ['ceramica', 15.25, 17.45, 'Cerâmica Aruana Bege 54x54 <b>Arielle</b>', 'Ofertas válidas dia 27 de novembro de 2026 ou enquanto durarem o estoque.'],
+  ['fechadura', 17.45, 19.25, 'Fechadura Eco Premium Interna 2700/42 <b>Kala</b>', 'Ofertas válidas dias 27 e 28 de novembro de 2026 ou enquanto durarem os estoques.'],
+];
+const ofEls = OFERTAS.map(([k, a, b, nome, val]) => {
+  const preco = document.createElement('img'); preco.src = `/assets/ofertas/preco-${k}.png`; preco.className = 'abs preco'; $('stage').appendChild(preco);
+  const n = document.createElement('div'); n.className = 'abs nome'; n.innerHTML = nome; $('stage').appendChild(n);
+  const v = document.createElement('div'); v.className = 'row valid'; v.textContent = val; $('stage').appendChild(v);
+  return { preco, n, v, a, b };
+});
 const PLANO10 = 55.3, CARNE5 = 51.45;
 
 // ---------------- textos ----------------
@@ -135,14 +152,14 @@ const rim = new THREE.DirectionalLight(0xffcf70, 2.4); rim.position.set(-5, 3, -
 const cam = new THREE.PerspectiveCamera(22, 1080 / 1920, 0.1, 100); cam.position.set(0, 0, 50); cam.lookAt(0, 0, 0);
 const PX = 2 * 50 * Math.tan(THREE.MathUtils.degToRad(11)) / 1920;   // unidades por pixel no plano z=0
 await document.fonts.load('300px Anton');
-const FOTOS = { cimento: ['/assets/cimento-mizu.png', 600], tinta: ['/assets/tinta-sbras.png', 500] };   // [arquivo, largura em px]
+const FOTOS = { cimento: ['/assets/ofertas/oferta-cimento.png', 700], tinta: ['/assets/ofertas/oferta-tinta.png', 600], ceramica: ['/assets/ofertas/oferta-ceramica.png', 600], fechadura: ['/assets/ofertas/oferta-fechadura.png', 520] };   // artes do cliente: [arquivo, largura em px]
 const loader = new THREE.TextureLoader();
 async function foto(name) {
   const [src, wpx] = FOTOS[name];
   const tex = await loader.loadAsync(src); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const w = 1, h = tex.image.height / tex.image.width;
   const g = new THREE.Group();
-  const front = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.02, roughness: 0.55, metalness: 0, side: THREE.DoubleSide }));
+  const front = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.02, side: THREE.DoubleSide, toneMapped: false }));
   g.add(front);
   return { obj: g, scale: wpx / 300, foto: true };
 }
@@ -157,9 +174,18 @@ window.seek = t => {
   // fundo escuro inferior quando há elemento
   let shade = 0;
   TXT.forEach(([, , a, b, pos]) => { if (pos !== 'top' && pos !== 'none') shade = Math.max(shade, inOut(t, a, b)); });
+  OFERTAS.forEach(([, a, b]) => shade = Math.max(shade, inOut(t, a, b)));
   shade = Math.max(shade, inOut(t, TOG[0], TOG[1]), inOut(t, PCT.a, PCT.b), inOut(t, LOGO[0], LOGO[1]), inOut(t, ZAP[0], ZAP[1]), inOut(t, CHIPS[0], CHIPS[1] + 1));
   $('shade').style.opacity = shade * 0.9;
 
+  // ofertas: preço, nome e validade
+  ofEls.forEach(({ preco, n, v, a, b }) => {
+    const vis = inOut(t, a, b, 0.25, 0.2), up = prog(t, a + 0.12, a + 0.45);
+    for (const el of [preco, n, v]) { el.style.display = vis > 0 ? 'block' : 'none'; el.style.opacity = vis; }
+    preco.style.transform = `translateX(${(1 - eOut3(up)) * 260}px) scale(${lerp(.7, 1, eBack(up, 1.5))}) rotate(${(1 - up) * 6}deg)`;
+    n.style.transform = `translateX(${(1 - eOut3(prog(t, a + 0.2, a + 0.5))) * -200}px)`;
+    v.style.display = vis > 0 ? 'flex' : 'none';
+  });
   // textos
   txtEls.forEach(({ d, a, b }) => slam(d, t, a, b));
   slam(extra10, t, PLANO10, 56.3);
@@ -207,7 +233,7 @@ window.seek = t => {
     const ui = prog(t, o.a, o.a + 0.42), uo = prog(t, o.b - 0.22, o.b);
     const s = 300 * PX * o.base * eBack(ui, 1.5) * (1 - eInOut(uo));
     o.holder.scale.setScalar(Math.max(s, 0.0001));
-    o.holder.position.set(0, (960 - 1140) * PX + Math.sin((t - o.a) * 2.6) * 10 * PX, 0);
+    o.holder.position.set(0, (960 - (o.foto ? 1010 : 1140)) * PX + Math.sin((t - o.a) * 2.6) * 10 * PX, 0);
     o.holder.rotation.y = o.foto ? lerp(-1.4, 0, eOut3(ui)) + Math.sin((t - o.a) * 1.6) * 0.22 : lerp(-1.6, 0, eOut3(ui)) + (t - o.a) * 0.35;
     o.holder.rotation.x = Math.sin((t - o.a) * 1.7) * 0.05;
   });
