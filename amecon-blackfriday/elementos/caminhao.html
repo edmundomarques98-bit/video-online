@@ -149,11 +149,15 @@ rebar.position.set(bedX - 0.35, bedY + 1.04, 0.35); body.add(rebar);
 
 // sacos de cimento (sem marca impressa), junto à cabeceira
 const bagG = new RoundedBoxGeometry(0.62, 0.16, 0.42, 4, 0.07);
+const mizuTex = await new THREE.TextureLoader().loadAsync('/assets/mizu-saco-frente.jpg');
+mizuTex.colorSpace = THREE.SRGBColorSpace; mizuTex.anisotropy = 8; mizuTex.center.set(0.5, 0.5); mizuTex.rotation = Math.PI / 2;
+const kraft = new THREE.MeshStandardMaterial({ color: 0xd9b48c, roughness: 0.9 });
+const bagMats = [kraft, kraft, new THREE.MeshStandardMaterial({ map: mizuTex, roughness: 0.85 }), kraft, kraft, kraft];
 let seed = 3; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280 - 0.5);
 for (let lay = 0; lay < 3; lay++) for (let j = 0; j < 3; j++) {
   if (lay === 2 && j === 2) continue;
-  const b = new THREE.Mesh(bagG, M.bag); b.castShadow = b.receiveShadow = true;
-  b.position.set(bedX + 1.02 + rnd() * 0.04, bedY + 0.14 + lay * 0.16, -0.5 + j * 0.47 + rnd() * 0.03);
+  const b = new THREE.Mesh(bagG, bagMats); b.castShadow = b.receiveShadow = true;
+  b.position.set(bedX - 0.98 + rnd() * 0.04, bedY + 0.14 + lay * 0.16, -0.5 + j * 0.47 + rnd() * 0.03);
   b.rotation.y = rnd() * 0.1; b.rotation.z = rnd() * 0.05; body.add(b);
 }
 
@@ -168,7 +172,7 @@ function vaso() {
   const btn = cyl(0.035, 0.02, M.chrome, 20); btn.position.set(-0.24, 0.835, 0); g.add(btn);
   return g;
 }
-for (const [x, z] of [[-0.95, -0.35], [-0.2, -0.38]]) { const v = vaso(); v.position.set(bedX + x, bedY + 0.06, z); v.rotation.y = 0.87; body.add(v); }
+for (const [x, z] of [[0.15, -0.38], [0.9, -0.35]]) { const v = vaso(); v.position.set(bedX + x, bedY + 0.06, z); v.rotation.y = 0.87; body.add(v); }
 
 // ---------- animação ----------
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));

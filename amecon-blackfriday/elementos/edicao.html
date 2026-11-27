@@ -135,11 +135,23 @@ const rim = new THREE.DirectionalLight(0xffcf70, 2.4); rim.position.set(-5, 3, -
 const cam = new THREE.PerspectiveCamera(22, 1080 / 1920, 0.1, 100); cam.position.set(0, 0, 50); cam.lookAt(0, 0, 0);
 const PX = 2 * 50 * Math.tan(THREE.MathUtils.degToRad(11)) / 1920;   // unidades por pixel no plano z=0
 await document.fonts.load('300px Anton');
-const objs = OBJ.map(([name, a, b]) => {
-  const { obj, scale } = MODELOS[name]();
+const FOTOS = { cimento: ['/assets/cimento-mizu.png', 600], tinta: ['/assets/tinta-sbras.png', 500] };   // [arquivo, largura em px]
+const loader = new THREE.TextureLoader();
+async function foto(name) {
+  const [src, wpx] = FOTOS[name];
+  const tex = await loader.loadAsync(src); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const w = 1, h = tex.image.height / tex.image.width;
+  const g = new THREE.Group();
+  const front = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.02, roughness: 0.55, metalness: 0, side: THREE.DoubleSide }));
+  g.add(front);
+  return { obj: g, scale: wpx / 300, foto: true };
+}
+const objs = [];
+for (const [name, a, b] of OBJ) {
+  const { obj, scale, foto: isFoto } = FOTOS[name] ? await foto(name) : MODELOS[name]();
   const holder = new THREE.Group(); holder.add(obj); holder.visible = false; scene.add(holder);
-  return { holder, base: scale, a, b };
-});
+  objs.push({ holder, base: scale, a, b, foto: !!isFoto });
+}
 
 window.seek = t => {
   // fundo escuro inferior quando há elemento
@@ -196,7 +208,7 @@ window.seek = t => {
     const s = 300 * PX * o.base * eBack(ui, 1.5) * (1 - eInOut(uo));
     o.holder.scale.setScalar(Math.max(s, 0.0001));
     o.holder.position.set(0, (960 - 1140) * PX + Math.sin((t - o.a) * 2.6) * 10 * PX, 0);
-    o.holder.rotation.y = lerp(-1.6, 0, eOut3(ui)) + (t - o.a) * 0.35;
+    o.holder.rotation.y = o.foto ? lerp(-1.4, 0, eOut3(ui)) + Math.sin((t - o.a) * 1.6) * 0.22 : lerp(-1.6, 0, eOut3(ui)) + (t - o.a) * 0.35;
     o.holder.rotation.x = Math.sin((t - o.a) * 1.7) * 0.05;
   });
   $('halo').style.opacity = halo;

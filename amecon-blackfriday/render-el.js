@@ -20,10 +20,11 @@ const srv = http.createServer((q, r) => {
   const out = path.join(ROOT, 'output', 'el-' + name); fs.mkdirSync(out, { recursive: true });
   const times = fi >= 0 ? args[fi + 1].split(',').map(Number) : null;
   const dur = await page.evaluate(() => window.DURATION);
-  const list = times || Array.from({ length: Math.round(dur * FPS) }, (_, i) => i / FPS);
+  const FROM = Number(process.env.FROM || 0), TO = process.env.TO ? Number(process.env.TO) : Math.round(dur * FPS);
+  const list = times || Array.from({ length: TO - FROM }, (_, i) => (i + FROM) / FPS);
   for (let i = 0; i < list.length; i++) {
     await page.evaluate(t => window.seek(t), list[i]);
-    await page.screenshot({ path: path.join(out, times ? `p${list[i].toFixed(2)}.png` : `f${String(i).padStart(4, '0')}.png`), omitBackground: true });
+    await page.screenshot({ path: path.join(out, times ? `p${list[i].toFixed(2)}.png` : `f${String(i + (times ? 0 : FROM)).padStart(4, '0')}.png`), omitBackground: true });
   }
   await browser.close(); srv.close();
   if (!times && !process.env.SO_PNG) {
