@@ -1,0 +1,21 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Teste modelos</title>
+<style>@font-face{font-family:Anton;src:url(/node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2)}html,body{margin:0;width:1080px;height:1080px;background:transparent}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { MODELOS } from './modelos.js';
+await document.fonts.load('300px Anton');
+const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+r.setSize(1080, 1080); r.setClearColor(0, 0); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping;
+r.shadowMap.enabled = true; document.body.appendChild(r.domElement);
+const sc = new THREE.Scene(); sc.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture;
+sc.add(new THREE.HemisphereLight(0xffffff, 0x221a0a, 0.6));
+const k = new THREE.DirectionalLight(0xffffff, 2.2); k.position.set(3, 6, 5); sc.add(k);
+const rim = new THREE.DirectionalLight(0xffcf70, 2); rim.position.set(-5, 3, -4); sc.add(rim);
+const cam = new THREE.OrthographicCamera(-5.4, 5.4, 5.4, -5.4, 0.1, 50); cam.position.set(0, 0, 20);
+Object.values(MODELOS).forEach((f, i) => { const { obj, scale } = f(); obj.scale.setScalar(scale * 1.6); obj.position.set(-3.5 + (i % 3) * 3.5, 3.4 - Math.floor(i / 3) * 3.4, 0); sc.add(obj); });
+window.DURATION = 0.1; window.seek = () => r.render(sc, cam); window.seek(); window.readyFlag = true;
+</script></body></html>

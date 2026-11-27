@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Camada de elementos</title>
+<style>
+@font-face{font-family:Anton;src:url(/node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Mont;src:url(/node_modules/@fontsource/montserrat/files/montserrat-latin-800-normal.woff2) format('woff2');font-weight:800}
+:root{--g1:#FFEBA8;--g2:#E8BE52;--g3:#B8862A;--g4:#7A5514}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:transparent}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;color:#fff;font-family:Mont,sans-serif}
+.abs{position:absolute}
+.anton{font-family:Anton,sans-serif;text-transform:uppercase;line-height:1;white-space:nowrap}
+.gold{background:linear-gradient(180deg,var(--g1) 0%,var(--g2) 42%,var(--g3) 78%,var(--g4) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.row{position:absolute;left:0;right:0;display:flex;justify-content:center;align-items:center}
+.shadowTxt{filter:drop-shadow(0 4px 0 rgba(0,0,0,.9)) drop-shadow(0 0 22px rgba(0,0,0,.85))}
+#shade{left:0;right:0;top:880px;height:1040px;background:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.55) 35%,rgba(0,0,0,.72) 100%);opacity:0}
+#gl{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#halo{left:240px;top:930px;width:600px;height:420px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(232,180,70,.35),transparent 65%);opacity:0}
+.cap{top:1420px}
+.cap .t{font-size:104px;padding:.22em .05em .06em;margin-top:-.22em}
+.gold{padding-top:.2em;margin-top:-.2em}
+.sub{top:1540px;font-weight:800;font-size:40px;letter-spacing:2px;text-transform:uppercase;color:var(--g1);text-shadow:0 2px 0 #000,0 0 16px rgba(0,0,0,.9)}
+.pill{display:inline-block;padding:10px 34px;border-radius:999px;border:4px solid var(--g2);background:rgba(0,0,0,.6);font-size:70px}
+/* toggle */
+#tog{left:250px;top:1290px;width:580px;height:230px}
+#tog svg{position:absolute;inset:0;overflow:visible}
+#knob{position:absolute;top:26px;width:178px;height:178px;border-radius:50%;background:radial-gradient(circle at 38% 32%,var(--g1),var(--g2) 45%,var(--g3) 85%);box-shadow:0 0 40px rgba(232,180,70,.45)}
+#on{position:absolute;left:62px;top:0;height:230px;display:flex;align-items:center;font-size:170px;color:#fff;transform-origin:30% 50%}
+#pct{top:1150px;font-size:330px}
+#pctLbl{top:1080px;font-size:64px}
+#logo{left:150px;top:1250px;width:780px}
+#zap{left:250px;top:1060px;width:580px}
+.chip{display:inline-block;margin:0 10px;padding:12px 30px;border-radius:999px;background:linear-gradient(180deg,var(--g1),var(--g2) 50%,var(--g3));color:#120d03;font-size:64px}
+</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="shade" class="abs"></div>
+  <div id="halo" class="abs"></div>
+  <canvas id="gl"></canvas>
+  <div id="texts"></div>
+
+  <div id="tog" class="abs">
+    <svg viewBox="0 0 580 230"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFEBA8"/><stop offset=".5" stop-color="#E8BE52"/><stop offset="1" stop-color="#B8862A"/></linearGradient></defs>
+      <rect id="togRect" x="7" y="7" width="566" height="216" rx="108" fill="rgba(0,0,0,.6)" stroke="url(#gg)" stroke-width="12"/></svg>
+    <div id="on" class="anton">On</div><div id="knob"></div>
+  </div>
+  <div id="pctLbl" class="row anton shadowTxt" style="color:#fff">Descontos de</div>
+  <div id="pct" class="row anton gold shadowTxt">20%</div>
+  <img id="logo" class="abs" src="/assets/logo-amecon-placa.png">
+  <img id="zap" class="abs" src="/assets/chama-no-zap.png">
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { MODELOS } from './modelos.js';
+
+const $ = id => document.getElementById(id);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, u) => a + (b - a) * u;
+const eOut3 = u => 1 - Math.pow(1 - u, 3);
+const eInOut = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+const eBack = (u, s = 1.6) => 1 + (s + 1) * Math.pow(u - 1, 3) + s * Math.pow(u - 1, 2);
+
+const MAPA = await (await fetch('/bruto/mapa.json')).json();
+window.DURATION = MAPA.duration;
+
+// ---------------- roteiro (tempos do vídeo já cortado) ----------------
+const OBJ = [   // modelo 3D, entrada, saída
+  ['cimento', 11.15, 12.8], ['tinta', 12.8, 15.2], ['ceramica', 15.25, 17.4], ['fechadura', 17.45, 18.9],
+  ['dinheiro', 42.15, 44.65], ['cartao', 44.75, 48.0], ['carne', 48.75, 52.6],
+];
+const TXT = [   // texto (palavras dele), subtítulo, entrada, saída, posição
+  ['O cimento mais barato', 'da cidade', 11.15, 12.8],
+  ['Tinta', 'com preços espetaculares', 12.8, 15.2],
+  ['Cerâmica', '', 15.25, 17.4],
+  ['Fechadura', '', 17.45, 18.9],
+  ['A loja toda', 'com ofertas', 18.9, 21.15, 'mid'],
+  ['Pronta entrega', '', 28.3, 31.7, 'top'],
+  ['Você comprou,', 'você recebe no mesmo momento', 29.55, 31.7, 'none'],
+  ['Tudo a pronta entrega', '', 32.55, 35.0, 'mid'],
+  ['Formas de pagamento', '', 40.2, 42.1, 'mid'],
+  ['Dinheiro e Pix', '', 42.15, 44.65],
+  ['Cartão em 10x', 'no preço de tabela', 44.75, 48.0],
+  ['Carnê', 'em até 5x', 48.75, 52.6],
+  ['Plano especial', '', 53.8, 56.3, 'mid'],
+];
+const TOG = [5.5, 8.1];
+const PCT = { a: 21.2, b: 23.85, steps: [[22.15, '20%'], [22.78, '15%'], [23.36, '30%']] };
+const LOGO = [23.85, 24.95];
+const ZAP = [56.35, 59.35];
+const CHIPS = [59.35, MAPA.duration];
+const PLANO10 = 55.3, CARNE5 = 51.45;
+
+// ---------------- textos ----------------
+const txtEls = TXT.map(([t, s, a, b, pos]) => {
+  const top = pos === 'top' ? 260 : pos === 'mid' ? 1300 : 1420;
+  const d = document.createElement('div');
+  d.innerHTML = `<div class="row anton gold shadowTxt cap" style="top:${top}px"><span class="t">${t}</span></div>` +
+    (s ? `<div class="row sub" style="top:${top + 120}px">${s}</div>` : '');
+  if (pos === 'none') d.innerHTML = `<div class="row sub" style="top:440px;font-size:46px">${t} ${s}</div>`;
+  $('texts').appendChild(d); return { d, a, b, pos };
+});
+// "até 10x" do plano especial e "até 5x" do carnê entram na hora da fala
+const extra10 = document.createElement('div'); extra10.innerHTML = '<div class="row anton gold shadowTxt" style="top:1420px;font-size:230px">Até 10x</div>'; $('texts').appendChild(extra10);
+const chips = document.createElement('div'); chips.className = 'row anton'; chips.style.top = '1430px';
+chips.innerHTML = ['Dinheiro', 'Pix', 'Carnê'].map(c => `<span class="chip">${c}</span>`).join(''); $('texts').appendChild(chips);
+
+function inOut(t, a, b, din = 0.28, dout = 0.22) {
+  if (t < a || t > b) return 0;
+  return Math.min(eOut3(prog(t, a, a + din)), 1 - prog(t, b - dout, b));
+}
+function slam(el, t, a, b) {
+  const u = prog(t, a, a + 0.3), v = inOut(t, a, b);
+  el.style.opacity = v; el.style.display = v > 0 ? 'block' : 'none';
+  el.style.transform = `scale(${lerp(1.35, 1, eBack(u, 1.2)) * lerp(0.9, 1, 1 - prog(t, b - 0.22, b))})`;
+  el.style.filter = `blur(${(1 - u) * 10}px)`;
+}
+
+// ---------------- 3D ----------------
+const canvas = $('gl');
+const R = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+R.setSize(1080, 1920, false); R.setPixelRatio(1); R.setClearColor(0, 0);
+R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping;
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x221a0a, 0.6));
+const key = new THREE.DirectionalLight(0xffffff, 2.3); key.position.set(3, 6, 6); scene.add(key);
+const rim = new THREE.DirectionalLight(0xffcf70, 2.4); rim.position.set(-5, 3, -4); scene.add(rim);
+const cam = new THREE.PerspectiveCamera(22, 1080 / 1920, 0.1, 100); cam.position.set(0, 0, 50); cam.lookAt(0, 0, 0);
+const PX = 2 * 50 * Math.tan(THREE.MathUtils.degToRad(11)) / 1920;   // unidades por pixel no plano z=0
+await document.fonts.load('300px Anton');
+const objs = OBJ.map(([name, a, b]) => {
+  const { obj, scale } = MODELOS[name]();
+  const holder = new THREE.Group(); holder.add(obj); holder.visible = false; scene.add(holder);
+  return { holder, base: scale, a, b };
+});
+
+window.seek = t => {
+  // fundo escuro inferior quando há elemento
+  let shade = 0;
+  TXT.forEach(([, , a, b, pos]) => { if (pos !== 'top' && pos !== 'none') shade = Math.max(shade, inOut(t, a, b)); });
+  shade = Math.max(shade, inOut(t, TOG[0], TOG[1]), inOut(t, PCT.a, PCT.b), inOut(t, LOGO[0], LOGO[1]), inOut(t, ZAP[0], ZAP[1]), inOut(t, CHIPS[0], CHIPS[1] + 1));
+  $('shade').style.opacity = shade * 0.9;
+
+  // textos
+  txtEls.forEach(({ d, a, b }) => slam(d, t, a, b));
+  slam(extra10, t, PLANO10, 56.3);
+  slam(chips, t, CHIPS[0], CHIPS[1] + 1);
+  // "até 5x" do carnê: troca o subtítulo quando ele fala
+  const carneSub = txtEls[11].d.querySelector('.sub');
+  if (carneSub) { const u = prog(t, CARNE5, CARNE5 + 0.25); carneSub.style.opacity = u; carneSub.style.transform = `scale(${lerp(1.6, 1, eBack(u))})`; carneSub.style.fontSize = '84px'; carneSub.style.fontFamily = 'Anton'; }
+
+  // botão sexta e sábado
+  const tv = inOut(t, TOG[0], TOG[1]);
+  $('tog').style.display = tv > 0 ? 'block' : 'none'; $('tog').style.opacity = tv;
+  const rect = $('togRect'), L = 1550;
+  rect.style.strokeDasharray = L; rect.style.strokeDashoffset = L * (1 - eInOut(prog(t, TOG[0], TOG[0] + 0.35)));
+  const k = prog(t, TOG[0] + 0.25, TOG[0] + 0.4), sl = eInOut(prog(t, TOG[0] + 0.5, TOG[0] + 0.8));
+  $('knob').style.opacity = k; $('knob').style.transform = `scale(${eBack(k)})`; $('knob').style.left = lerp(26, 376, sl) + 'px';
+  const on = prog(t, TOG[0] + 0.58, TOG[0] + 0.86); $('on').style.opacity = on; $('on').style.transform = `scale(${lerp(.35, 1, eBack(on, 1.4))})`;
+  $('tog').style.filter = `drop-shadow(0 0 ${prog(t, TOG[0] + 0.8, TOG[0] + 1.0) * 30}px rgba(232,180,70,.55))`;
+  if (!txtEls._togLbl) { const l = document.createElement('div'); l.className = 'row anton shadowTxt'; l.style.cssText = 'top:1150px;font-size:110px'; l.textContent = 'Sexta e sábado'; $('texts').appendChild(l); txtEls._togLbl = l; }
+  slam(txtEls._togLbl, t, TOG[0], TOG[1]);
+
+  // porcentagens
+  slam($('pctLbl'), t, PCT.a, PCT.b);
+  let cur = null, ts = 0; PCT.steps.forEach(([s, v]) => { if (t >= s) { cur = v; ts = s; } });
+  if (cur && t < PCT.b) {
+    $('pct').textContent = cur; $('pct').style.display = 'flex';
+    const u = prog(t, ts, ts + 0.22);
+    $('pct').style.opacity = Math.min(u * 2, 1 - prog(t, PCT.b - 0.2, PCT.b));
+    $('pct').style.transform = `translateY(${(1 - eOut3(u)) * -140}px) scale(${lerp(1.3, 1, eBack(u, 1.4))})`;
+    $('pct').style.filter = `blur(${(1 - u) * 8}px) drop-shadow(0 4px 0 rgba(0,0,0,.9)) drop-shadow(0 0 22px rgba(0,0,0,.85))`;
+  } else $('pct').style.display = 'none';
+
+  // logo e adesivo do zap
+  for (const [id, [a, b]] of [['logo', LOGO], ['zap', ZAP]]) {
+    const v = inOut(t, a, b), u = prog(t, a, a + 0.35);
+    $(id).style.display = v > 0 ? 'block' : 'none'; $(id).style.opacity = v;
+    $(id).style.transform = `translateY(${(1 - eOut3(u)) * 120}px) scale(${lerp(.7, 1, eBack(u, 1.6))})`;
+    $(id).style.filter = 'drop-shadow(0 18px 30px rgba(0,0,0,.6))';
+  }
+
+  // objetos 3D
+  let any = false, halo = 0;
+  objs.forEach(o => {
+    const v = inOut(t, o.a, o.b, 0.35, 0.22);
+    o.holder.visible = v > 0; if (!o.holder.visible) return; any = true; halo = Math.max(halo, v);
+    const ui = prog(t, o.a, o.a + 0.42), uo = prog(t, o.b - 0.22, o.b);
+    const s = 300 * PX * o.base * eBack(ui, 1.5) * (1 - eInOut(uo));
+    o.holder.scale.setScalar(Math.max(s, 0.0001));
+    o.holder.position.set(0, (960 - 1140) * PX + Math.sin((t - o.a) * 2.6) * 10 * PX, 0);
+    o.holder.rotation.y = lerp(-1.6, 0, eOut3(ui)) + (t - o.a) * 0.35;
+    o.holder.rotation.x = Math.sin((t - o.a) * 1.7) * 0.05;
+  });
+  $('halo').style.opacity = halo;
+  canvas.style.display = any ? 'block' : 'none';
+  if (any) R.render(scene, cam); else R.clear();
+};
+window.seek(0);
+window.readyFlag = true;
+</script>
+</body>
+</html>

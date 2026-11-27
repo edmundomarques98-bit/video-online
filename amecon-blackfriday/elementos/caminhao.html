@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Caminhão Amecon 3D</title>
+<style>html,body{margin:0;width:1080px;height:1080px;overflow:hidden;background:transparent}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+window.DURATION = 3.4;
+const W = 1080, H = 1080;
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1);
+renderer.setClearColor(0x000000, 0);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(27, W / H, 0.1, 200);
+camera.position.set(8.6, 4.4, -10.2); camera.lookAt(0.35, 1.3, 0);
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x2a2418, 0.7));
+const key = new THREE.DirectionalLight(0xffffff, 2.6); key.position.set(9, 12, -6); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -12, right: 12, top: 8, bottom: -8, near: 1, far: 40 }); key.shadow.radius = 5;
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xfff1d6, 0.9); fill.position.set(-4, 3, -9); scene.add(fill);
+const rim = new THREE.DirectionalLight(0xffcf70, 1.8); rim.position.set(-8, 6, 8); scene.add(rim);
+
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 30), new THREE.ShadowMaterial({ opacity: 0.45 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+// ---------- materiais ----------
+const M = {
+  yellow: new THREE.MeshPhysicalMaterial({ color: 0xf2b822, roughness: 0.32, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.15 }),
+  glass: new THREE.MeshPhysicalMaterial({ color: 0xa9c4d8, roughness: 0.04, metalness: 0.35, clearcoat: 1, envMapIntensity: 1.6 }),
+  dark: new THREE.MeshStandardMaterial({ color: 0x3a3d42, roughness: 0.55, metalness: 0.3 }),
+  black: new THREE.MeshStandardMaterial({ color: 0x161719, roughness: 0.5, metalness: 0.3 }),
+  chrome: new THREE.MeshStandardMaterial({ color: 0xe0e0e0, roughness: 0.12, metalness: 1 }),
+  lens: new THREE.MeshPhysicalMaterial({ color: 0xf2f4f6, roughness: 0.05, metalness: 0.2, clearcoat: 1, emissive: 0xfff3d0, emissiveIntensity: 0.25 }),
+  tire: new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.92 }),
+  rimM: new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 0.35, metalness: 0.8 }),
+  rebar: new THREE.MeshStandardMaterial({ color: 0x6d4c36, roughness: 0.5, metalness: 0.7 }),
+  bag: new THREE.MeshStandardMaterial({ color: 0x8f897e, roughness: 0.95 }),
+  ceramic: new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.05 }),
+  floor: new THREE.MeshStandardMaterial({ color: 0x2b2d30, roughness: 0.8, metalness: 0.3 }),
+};
+const box = (w, h, d, m, r = 0.06) => { const o = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 4, r), m); o.castShadow = true; o.receiveShadow = true; return o; };
+const at = (o, x, y, z) => (o.position.set(x, y, z), o);
+const cyl = (r, h, m, seg = 32) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), m); o.castShadow = true; return o; };
+
+const truck = new THREE.Group(); scene.add(truck);
+const body = new THREE.Group(); truck.add(body);
+const wheels = [];
+
+// chassi
+body.add(at(box(4.9, 0.26, 1.2, M.black, 0.04), 0.2, 0.62, 0));
+
+// ---- cabine "cara chata" (frente para +x) ----
+const cx = 2.35, cw = 1.95;
+body.add(at(box(1.55, 1.95, cw, M.yellow, 0.2), cx, 1.72, 0));
+// para-brisa grande
+const ws = at(box(0.08, 0.86, cw - 0.22, M.glass, 0.06), cx + 0.76, 2.17, 0); ws.rotation.z = 0.08; body.add(ws);
+// para-choque cinza grande com faróis de neblina
+body.add(at(box(0.32, 0.42, cw + 0.08, M.dark, 0.1), cx + 0.72, 0.95, 0));
+for (const z of [-0.72, 0.72]) {
+  const f = cyl(0.07, 0.05, M.lens, 20); f.rotation.z = Math.PI / 2; body.add(at(f, cx + 0.89, 0.97, z));
+}
+for (let i = 0; i < 3; i++) body.add(at(box(0.04, 0.035, 0.9, M.black, 0.01), cx + 0.89, 0.87 + i * 0.07 - 0.07, 0));
+// moldura cinza dos faróis + grade
+body.add(at(box(0.1, 0.36, cw - 0.1, M.dark, 0.08), cx + 0.76, 1.37, 0));
+for (let i = 0; i < 3; i++) body.add(at(box(0.04, 0.04, 0.95, M.black, 0.01), cx + 0.82, 1.29 + i * 0.08, 0));
+for (const z of [-0.7, 0.7]) {
+  const ring = cyl(0.165, 0.06, M.chrome, 32); ring.rotation.z = Math.PI / 2; body.add(at(ring, cx + 0.82, 1.37, z));
+  const lamp = cyl(0.14, 0.07, M.lens, 32); lamp.rotation.z = Math.PI / 2; body.add(at(lamp, cx + 0.84, 1.37, z));
+}
+// limpadores
+for (const z of [-0.35, 0.4]) { const w = at(box(0.03, 0.03, 0.7, M.black, 0.01), cx + 0.83, 1.78, z); w.rotation.x = 0.25; body.add(w); }
+// janelas laterais, vinco da porta, maçaneta, retrovisores
+for (const s of [1, -1]) {
+  body.add(at(box(0.85, 0.62, 0.04, M.glass, 0.03), cx + 0.05, 2.17, s * (cw / 2 + 0.005)));
+  body.add(at(box(0.025, 1.45, 0.02, M.black, 0.01), cx - 0.45, 1.68, s * (cw / 2 + 0.01)));
+  body.add(at(box(0.16, 0.04, 0.04, M.black, 0.01), cx - 0.3, 1.72, s * (cw / 2 + 0.02)));
+  const arm = at(box(0.04, 0.04, 0.32, M.black, 0.015), cx + 0.62, 1.86, s * (cw / 2 + 0.14)); body.add(arm);
+  body.add(at(box(0.06, 0.38, 0.17, M.black, 0.04), cx + 0.62, 1.86, s * (cw / 2 + 0.32)));
+}
+
+// logo Amecon nas portas (arte original)
+const tex = await new THREE.TextureLoader().loadAsync('/assets/logo-amecon-placa.png');
+tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+const logoMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.35, polygonOffset: true, polygonOffsetFactor: -2 });
+const LW = 1.12, LH = LW * 266 / 1125;
+for (const s of [1, -1]) {
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(LW, LH), logoMat);
+  p.position.set(cx + 0.02, 1.42, s * (cw / 2 + 0.012)); if (s < 0) p.rotation.y = Math.PI; body.add(p);
+}
+
+// ---- carroceria aberta ----
+const bedY = 0.86, bedL = 2.95, bedW = 1.95, bedX = 0.0;
+body.add(at(box(bedL, 0.12, bedW, M.floor, 0.03), bedX, bedY, 0));
+for (const s of [1, -1]) {
+  body.add(at(box(bedL, 0.34, 0.06, M.yellow, 0.03), bedX, bedY + 0.23, s * (bedW / 2 - 0.03)));
+  for (let i = 0; i < 6; i++) body.add(at(box(0.04, 0.3, 0.02, M.yellow, 0.01), bedX - bedL / 2 + 0.25 + i * 0.5, bedY + 0.23, s * (bedW / 2 + 0.005)));
+}
+body.add(at(box(0.06, 0.34, bedW, M.yellow, 0.03), bedX - bedL / 2 + 0.03, bedY + 0.23, 0));
+body.add(at(box(0.06, 0.95, bedW, M.dark, 0.03), bedX + bedL / 2 - 0.03, bedY + 0.55, 0));   // cabeceira
+// lanternas traseiras
+for (const s of [1, -1]) body.add(at(box(0.04, 0.12, 0.25, new THREE.MeshStandardMaterial({ color: 0xc8161d, emissive: 0x600000 }), 0.02), bedX - bedL / 2 - 0.01, bedY - 0.08, s * 0.75));
+
+// rodas
+function wheel(x, z) {
+  const g = new THREE.Group(); g.position.set(x, 0.42, z);
+  const t = cyl(0.42, 0.3, M.tire, 36); t.rotation.x = Math.PI / 2; g.add(t);
+  const tr = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.06, 10, 36), M.tire); tr.position.z = Math.sign(z) * 0.15; g.add(tr);
+  const r = cyl(0.25, 0.32, M.rimM, 28); r.rotation.x = Math.PI / 2; g.add(r);
+  const hub = cyl(0.09, 0.36, M.chrome, 20); hub.rotation.x = Math.PI / 2; g.add(hub);
+  for (let i = 0; i < 5; i++) { const n = cyl(0.025, 0.38, M.dark, 10); n.rotation.x = Math.PI / 2; n.position.set(Math.cos(i * 1.2566) * 0.16, Math.sin(i * 1.2566) * 0.16, 0); g.add(n); }
+  truck.add(g); wheels.push(g);
+}
+for (const s of [1, -1]) { wheel(2.3, s * 0.88); wheel(-0.75, s * 0.88); }
+for (const s of [1, -1]) for (const x of [2.3, -0.75]) body.add(at(box(0.95, 0.12, 0.34, M.black, 0.05), x, 0.88, s * 0.88)); // para-lamas
+
+// ---------- carga ----------
+// suporte + feixe de vergalhões por cima, com bandeirinha vermelha
+for (const x of [-1.2, 1.25]) {
+  body.add(at(box(0.06, 0.95, 0.06, M.dark, 0.02), bedX + x, bedY + 0.5, 0.78));
+  body.add(at(box(0.06, 0.95, 0.06, M.dark, 0.02), bedX + x, bedY + 0.5, -0.78));
+  body.add(at(box(0.08, 0.06, 1.62, M.dark, 0.02), bedX + x, bedY + 0.98, 0));
+}
+const rebar = new THREE.Group();
+const rg = new THREE.CylinderGeometry(0.026, 0.026, 3.9, 8);
+let k = 0;
+for (let row = 0; row < 3; row++) for (let i = 0; i < 8 - row; i++) {
+  const c = new THREE.Mesh(rg, M.rebar); c.rotation.z = Math.PI / 2; c.castShadow = true;
+  c.position.set(((k++ * 37) % 7) * 0.014, row * 0.048, (i - (7 - row) / 2) * 0.056); rebar.add(c);
+}
+for (const x of [-1.5, 0, 1.5]) { const tie = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.012, 6, 24), M.black); tie.rotation.y = Math.PI / 2; tie.scale.set(1, 0.4, 1); tie.position.set(x, 0.05, 0); rebar.add(tie); }
+const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.26), new THREE.MeshStandardMaterial({ color: 0xc8161d, side: THREE.DoubleSide, roughness: 0.7 }));
+flag.position.set(-1.98, -0.14, 0); flag.rotation.y = Math.PI / 2; rebar.add(flag);
+rebar.position.set(bedX - 0.35, bedY + 1.04, 0.35); body.add(rebar);
+
+// sacos de cimento (sem marca impressa), junto à cabeceira
+const bagG = new RoundedBoxGeometry(0.62, 0.16, 0.42, 4, 0.07);
+let seed = 3; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280 - 0.5);
+for (let lay = 0; lay < 3; lay++) for (let j = 0; j < 3; j++) {
+  if (lay === 2 && j === 2) continue;
+  const b = new THREE.Mesh(bagG, M.bag); b.castShadow = b.receiveShadow = true;
+  b.position.set(bedX + 1.02 + rnd() * 0.04, bedY + 0.14 + lay * 0.16, -0.5 + j * 0.47 + rnd() * 0.03);
+  b.rotation.y = rnd() * 0.1; b.rotation.z = rnd() * 0.05; body.add(b);
+}
+
+// vasos sanitários, de frente para a câmera
+function vaso() {
+  const g = new THREE.Group();
+  const prof = [[0, 0], [0.15, 0], [0.13, 0.08], [0.1, 0.22], [0.14, 0.3], [0.21, 0.38], [0.225, 0.42], [0.2, 0.43], [0.15, 0.36], [0.06, 0.26], [0, 0.25]].map(([r, y]) => new THREE.Vector2(r, y));
+  const base = new THREE.Mesh(new THREE.LatheGeometry(prof, 40), M.ceramic); base.scale.set(1.3, 1, 1); base.position.x = 0.06; base.castShadow = true; g.add(base);
+  const seat = cyl(0.225, 0.035, M.ceramic, 40); seat.scale.set(1.3, 1, 1); seat.position.set(0.06, 0.445, 0); g.add(seat);
+  const tank = box(0.17, 0.36, 0.42, M.ceramic, 0.05); tank.position.set(-0.24, 0.62, 0); g.add(tank);
+  const lid = box(0.2, 0.04, 0.45, M.ceramic, 0.02); lid.position.set(-0.24, 0.81, 0); g.add(lid);
+  const btn = cyl(0.035, 0.02, M.chrome, 20); btn.position.set(-0.24, 0.835, 0); g.add(btn);
+  return g;
+}
+for (const [x, z] of [[-0.95, -0.35], [-0.2, -0.38]]) { const v = vaso(); v.position.set(bedX + x, bedY + 0.06, z); v.rotation.y = 0.87; body.add(v); }
+
+// ---------- animação ----------
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const eOut3 = u => 1 - Math.pow(1 - u, 3), eIn3 = u => u * u * u;
+function posX(t) {
+  if (t < 1.25) return -17 + 17 * eOut3(prog(t, 0, 1.25));
+  if (t < 2.3) return 0;
+  return 20 * eIn3(prog(t, 2.3, 3.4));
+}
+window.seek = t => {
+  const x = posX(t);
+  truck.position.x = x;
+  wheels.forEach(w => w.rotation.z = -(x + 17) / 0.5);
+  // balanço da suspensão: freada (nariz desce) e arrancada (traseira abaixa)
+  const brake = t > 1.05 ? Math.exp(-(t - 1.05) * 5) * Math.sin((t - 1.05) * 14) : 0;
+  const go = t > 2.3 ? Math.exp(-(t - 2.3) * 4) * Math.sin((t - 2.3) * 10) : 0;
+  body.rotation.z = -0.035 * brake + 0.03 * go;
+  body.position.y = 0.012 * Math.sin(t * 38) * (Math.abs(x) > 0.01 ? 1 : 0.3);
+  flag.rotation.x = 0.25 * Math.sin(t * 16);
+  renderer.render(scene, camera);
+};
+window.seek(1.6);
+window.readyFlag = true;
+</script>
+</body>
+</html>

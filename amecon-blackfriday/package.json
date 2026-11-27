@@ -3,9 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "description": "Motion graphics Super Black Friday Amecon (1080x1920)",
-  "scripts": { "render": "node render.js" },
+  "scripts": {
+    "render": "node render.js"
+  },
   "dependencies": {
     "@fontsource/anton": "5.0.20",
-    "@fontsource/montserrat": "5.0.19"
+    "@fontsource/montserrat": "5.0.19",
+    "three": "^0.160.0"
   }
 }
