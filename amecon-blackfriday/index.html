@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Amecon Super Black Friday</title>
+<style>
+@font-face{font-family:Anton;src:url(node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2) format('woff2');font-weight:400}
+@font-face{font-family:Mont;src:url(node_modules/@fontsource/montserrat/files/montserrat-latin-800-normal.woff2) format('woff2');font-weight:800}
+:root{--g1:#FFEBA8;--g2:#E8BE52;--g3:#B8862A;--g4:#7A5514}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#000;color:#fff;font-family:Mont,sans-serif}
+.abs{position:absolute}
+.anton{font-family:Anton,sans-serif;text-transform:uppercase;line-height:1;white-space:nowrap}
+.gold{background:linear-gradient(180deg,var(--g1) 0%,var(--g2) 42%,var(--g3) 78%,var(--g4) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.goldGlow{filter:drop-shadow(0 0 24px rgba(232,180,70,.35))}
+
+/* fundo */
+#bg{inset:0;background:radial-gradient(ellipse 75% 50% at 50% 46%,#1f1606 0%,#0c0802 45%,#000 80%)}
+#vignette{inset:0;background:radial-gradient(ellipse 80% 70% at 50% 50%,transparent 50%,rgba(0,0,0,.85) 100%);pointer-events:none}
+#grain{inset:0;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+
+/* fitas 3D */
+#ribWrap{inset:0;perspective:1500px;perspective-origin:50% 45%}
+#ribGroup{position:absolute;left:540px;top:900px;width:0;height:0;transform-style:preserve-3d}
+.rib{position:absolute;left:0;top:0;width:3400px;height:92px;margin:-46px 0 0 -1700px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(70,52,16,.92) 0%,rgba(22,16,5,.96) 22%,rgba(10,7,2,.97) 60%,rgba(48,36,11,.92) 100%);
+  border-top:2px solid rgba(255,214,120,.38);border-bottom:2px solid rgba(255,214,120,.18);
+  box-shadow:0 0 30px rgba(0,0,0,.8)}
+.rib .txt{position:absolute;top:0;left:0;height:100%;display:flex;align-items:center;white-space:nowrap;
+  font-weight:800;font-size:44px;letter-spacing:2px;color:rgba(226,186,98,.62);text-transform:uppercase}
+.rib .txt b{color:rgba(255,226,150,.85);font-weight:800}
+.rib .glint{position:absolute;top:-30px;width:520px;height:152px;mix-blend-mode:screen;
+  background:radial-gradient(ellipse 50% 16% at 50% 50%,rgba(255,248,220,.95),rgba(255,206,100,.45) 40%,transparent 75%)}
+.rib .sheen{position:absolute;inset:0;mix-blend-mode:screen;
+  background:linear-gradient(90deg,transparent 0%,rgba(255,215,130,.10) 45%,rgba(255,235,180,.22) 50%,rgba(255,215,130,.10) 55%,transparent 100%)}
+
+/* cena 1 */
+#s1{inset:0}
+#black{left:0;right:0;top:600px;text-align:center;font-size:300px;color:#fff;text-shadow:0 8px 40px rgba(0,0,0,.7);z-index:3}
+#friday{left:655px;top:700px;font-size:104px;z-index:4;filter:drop-shadow(0 4px 0 #000) drop-shadow(0 0 14px rgba(0,0,0,.9))}
+#friday span{display:inline-block}
+#desc{left:150px;right:20px;top:885px;text-align:center;font-size:238px;z-index:2}
+#descLbl{left:38px;top:925px;font-weight:800;font-size:40px;line-height:1.1;text-transform:uppercase;z-index:4;color:var(--g1);text-shadow:0 2px 0 #000,0 0 18px rgba(0,0,0,.95)}
+#descLbl span{display:inline-block}
+
+/* cena 2: roleta */
+#s2{inset:0;background:#000}
+#col{left:0;right:0;top:0;height:1920px;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 22%,#000 calc(50% - 165px),transparent calc(50% - 128px),transparent calc(50% + 128px),#000 calc(50% + 165px),#000 78%,transparent 100%);
+  mask-image:linear-gradient(180deg,transparent 0%,#000 22%,#000 calc(50% - 165px),transparent calc(50% - 128px),transparent calc(50% + 128px),#000 calc(50% + 165px),#000 78%,transparent 100%)}
+#colStrip{left:0;right:0;top:0}
+#colStrip div{height:128px;display:flex;align-items:center;justify-content:center;font-size:112px;color:rgba(214,170,80,.42)}
+#reel{left:0;right:0;top:845px;height:230px;overflow:hidden}
+#reelStrip{left:0;right:0;top:0}
+#reelStrip div{height:230px;display:flex;align-items:center;justify-content:center;font-size:190px}
+
+/* cena 3: data + botão */
+#s3{inset:0}
+#date{left:0;right:0;top:770px;text-align:center;font-size:110px;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.8)}
+#date span{display:inline-block}
+#tog{left:200px;top:930px;width:680px;height:270px}
+#tog svg{position:absolute;inset:0;overflow:visible}
+#knob{position:absolute;top:30px;width:210px;height:210px;border-radius:50%;
+  background:radial-gradient(circle at 38% 32%,var(--g1),var(--g2) 45%,var(--g3) 85%);box-shadow:0 0 40px rgba(232,180,70,.45)}
+#on{position:absolute;left:70px;top:0;height:270px;display:flex;align-items:center;font-size:200px;color:#fff;transform-origin:30% 50%}
+
+/* cena 4: fechamento */
+#s4{inset:0;background:#000}
+#sealGlowBg{left:140px;top:300px;width:800px;height:640px;background:radial-gradient(ellipse at center,rgba(232,180,70,.22),transparent 65%)}
+#seal{left:140px;top:230px;width:800px;height:712px}
+#seal img{position:absolute;inset:0;width:100%;height:100%}
+#sweep{position:absolute;inset:0;-webkit-mask-image:url(assets/selo-black-friday.png);mask-image:url(assets/selo-black-friday.png);-webkit-mask-size:100% 100%;mask-size:100% 100%;overflow:hidden}
+#sweepBar{position:absolute;top:-20%;left:-60%;width:30%;height:140%;transform:skewX(-20deg);
+  background:linear-gradient(90deg,transparent,rgba(255,250,225,.8),transparent);mix-blend-mode:screen}
+#zap{left:280px;top:985px;width:520px;height:520px}
+#zap img{width:100%;height:100%}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg" class="abs"></div>
+
+  <div id="ribWrap" class="abs"><div id="ribGroup"></div></div>
+
+  <!-- CENA 1 -->
+  <div id="s1" class="abs">
+    <div id="desc" class="abs anton gold goldGlow">Desconto</div>
+    <div id="black" class="abs anton">Black</div>
+    <div id="friday" class="abs anton"></div>
+    <div id="descLbl" class="abs"></div>
+  </div>
+
+  <!-- CENA 2 -->
+  <div id="s2" class="abs">
+    <div id="col" class="abs"><div id="colStrip" class="abs anton"></div></div>
+    <div id="reel" class="abs"><div id="reelStrip" class="abs anton gold"></div></div>
+  </div>
+
+  <!-- CENA 3 -->
+  <div id="s3" class="abs">
+    <div id="date" class="abs anton"></div>
+    <div id="tog" class="abs">
+      <svg viewBox="0 0 680 270"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFEBA8"/><stop offset=".5" stop-color="#E8BE52"/><stop offset="1" stop-color="#B8862A"/></linearGradient></defs>
+        <rect id="togRect" x="8" y="8" width="664" height="254" rx="127" fill="rgba(0,0,0,.55)" stroke="url(#gg)" stroke-width="14"/></svg>
+      <div id="on" class="anton">On</div>
+      <div id="knob"></div>
+    </div>
+  </div>
+
+  <!-- CENA 4 -->
+  <div id="s4" class="abs">
+    <div id="sealGlowBg" class="abs"></div>
+    <div id="seal" class="abs"><img src="assets/selo-black-friday.png"><div id="sweep"><div id="sweepBar"></div></div></div>
+    <div id="zap" class="abs"><img src="assets/chama-no-zap.png"></div>
+  </div>
+
+  <div id="grain" class="abs"></div>
+  <div id="vignette" class="abs"></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const clamp = (v,a=0,b=1) => Math.min(b,Math.max(a,v));
+const prog = (t,a,b) => clamp((t-a)/(b-a));
+const lerp = (a,b,u) => a+(b-a)*u;
+const eOut3 = u => 1-Math.pow(1-u,3);
+const eInOut = u => u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
+const eBack = (u,s=1.6) => 1+(s+1)*Math.pow(u-1,3)+s*Math.pow(u-1,2);
+window.DURATION = 9.8;
+
+// ---------- fitas ----------
+const RIBS = [ // x,y,z, rotZ, rotX, rotY, velocidade do texto, blur, deslocamento do brilho
+  [-120,-760,-500, -14,  10, -20,  60, 2.2, 0.1],
+  [ 260,-620,-250,  12,  -8,  25, -80, 1.4, 0.6],
+  [-300,-420,-150,  -6,  18,  -8,  70, 0.8, 0.35],
+  [ 380,-160, -80, -58,   8,  30, -60, 0.6, 0.8],
+  [-420, -40,  60, -32,  14, -24,  90, 0.4, 0.2],
+  [ 160, 260, 120,  26, -12,  18, -70, 0.4, 0.55],
+  [-260, 520, 240, -20,  10, -12,  80, 1.0, 0.9],
+  [ 220, 760, 380,  16, -14,  22, -90, 2.4, 0.3],
+  [-380,1000, 300, -26,   6, -16,  60, 3.0, 0.7],
+  [ 420,-900,-650,  34,  12,  10, -50, 3.0, 0.45],
+  [ 120,  40,-420,  48, -10, -14,  55, 2.0, 0.15],
+  [-60, 1180,-200,  40,  12,  14, -65, 2.4, 0.65],
+];
+const ribEls = [];
+const unit = '<span>AMECON</span>&nbsp;·&nbsp;<b>BLACK FRIDAY</b>&nbsp;·&nbsp;';
+RIBS.forEach((r,i) => {
+  const d = document.createElement('div'); d.className = 'rib';
+  d.innerHTML = `<div class="txt">${unit.repeat(14)}</div><div class="sheen"></div><div class="glint"></div>`;
+  $('ribGroup').appendChild(d);
+  ribEls.push({el:d, txt:d.querySelector('.txt'), glint:d.querySelector('.glint'), r});
+});
+let unitW = 0;
+
+function ribbons(t, cam){
+  ribEls.forEach(({el,txt,glint,r},i) => {
+    const [x,y,z,rz,rx,ry,v,bl,g] = r;
+    const inU = eOut3(prog(t, cam.in + i*0.04, cam.in + 0.7 + i*0.04));
+    const slide = (1-inU) * (i%2?1:-1) * 900;
+    el.style.transform = `translate3d(${x}px,${y}px,${z}px) rotateZ(${rz}deg) rotateX(${rx}deg) rotateY(${ry}deg) translateX(${slide}px)`;
+    el.style.opacity = inU;
+    el.style.filter = bl ? `blur(${bl}px)` : 'none';
+    let off = ((t*v) % unitW + unitW) % unitW;
+    txt.style.transform = `translateX(${-unitW*2 + off}px)`;
+    const gp = ((t*0.32 + g) % 1);
+    glint.style.left = (gp*3800 - 500) + 'px';
+    glint.style.opacity = Math.sin(gp*Math.PI);
+  });
+  $('ribGroup').style.transform =
+    `translateZ(${cam.z}px) rotateX(${cam.rx}deg) rotateY(${cam.ry}deg) rotateZ(${cam.rz}deg)`;
+}
+
+// ---------- textos letra a letra ----------
+function split(el, txt){ el.innerHTML = [...txt].map(c => `<span>${c===' '?'&nbsp;':c}</span>`).join(''); return [...el.children]; }
+function typeIn(chars, t, a, step, dur=0.12){
+  chars.forEach((c,i) => {
+    const u = prog(t, a+i*step, a+i*step+dur);
+    c.style.opacity = u; c.style.filter = `blur(${(1-u)*10}px)`;
+    c.style.transform = `translateY(${(1-u)*-18}px)`;
+  });
+}
+const fridayCh = split($('friday'), 'Friday'); fridayCh.forEach(c => c.classList.add('gold'));
+$('descLbl').innerHTML = '<span>Sua obra</span><br><span>com</span>';
+const lblCh = [...$('descLbl').children].filter(e=>e.tagName==='SPAN');
+const dateCh = split($('date'), 'Sexta e sábado');
+
+// ---------- roleta ----------
+const N = 40, K = 25; // K = item que trava no centro (ímpar = "DE VERDADE")
+const items = Array.from({length:N}, (_,i) => i===K ? 'De verdade!' : (i%2 ? 'De verdade' : 'Desconto'));
+$('colStrip').innerHTML = items.map(s => `<div>${s}</div>`).join('');
+$('reelStrip').innerHTML = items.map(s => `<div>${s}</div>`).join('');
+
+function show(id, on){ $(id).style.display = on ? 'block' : 'none'; }
+
+window.seek = function(t){
+  // cenas
+  const S1 = t < 2.3, S2 = t >= 2.3 && t < 5.1, S3 = t >= 5.1 && t < 7.3, S4 = t >= 7.3;
+  show('ribWrap', S1 || S3); show('s1', S1); show('s2', S2); show('s3', S3); show('s4', S4);
+  $('bg').style.opacity = (S1||S3) ? 1 : 0;
+
+  if (S1){
+    $('bg').style.opacity = eOut3(prog(t,0,0.5));
+    ribbons(t, {in:0.3, z:lerp(-80,60,t/2.3), rx:8, ry:lerp(-6,4,t/2.3), rz:lerp(-2,1,t/2.3)});
+    // BLACK
+    const b = prog(t,0.38,0.58);
+    $('black').style.opacity = b;
+    $('black').style.filter = `blur(${(1-b)*14}px) brightness(${lerp(.6,1,b)})`;
+    const zoom = 1 + 0.035*prog(t,0.6,2.3);
+    $('black').style.transform = `scale(${lerp(1.06,1,eOut3(b))*zoom})`;
+    // DESCONTO sobe
+    const d = prog(t,0.86,1.12);
+    $('desc').style.opacity = d>0 ? 1 : 0;
+    $('desc').style.transform = `translateY(${(1-eBack(d,1.3))*420}px) scale(${zoom})`;
+    $('desc').style.filter = `blur(${Math.max(0,(1-d))*6}px) drop-shadow(0 0 24px rgba(232,180,70,.35))`;
+    // FRIDAY e rótulo digitados
+    typeIn(fridayCh, t, 0.98, 0.035);
+    $('friday').style.transform = `scale(${zoom})`;
+    typeIn(lblCh, t, 1.1, 0.08, 0.16);
+  }
+
+  if (S2){
+    const u = prog(t,2.3,3.75);
+    const P = x => 3 + (K-3)*eBack(x, 0.9); // começa rápido, trava com pequeno rebote
+    const p = P(u);
+    const speed = Math.abs(P(Math.min(1,u+0.01)) - p)*100/ (1.45*30) * 1.0;
+    $('colStrip').style.transform = `translateY(${960 - (p*128 + 64)}px)`;
+    $('reelStrip').style.transform = `translateY(${-p*230}px)`;
+    const blur = Math.min(9, speed*0.9);
+    $('reelStrip').style.filter = `blur(${blur}px)`;
+    $('colStrip').style.filter = `blur(${Math.min(5, speed*0.5)}px)`;
+    $('reel').style.opacity = eOut3(prog(t,2.45,2.75));
+    const lock = prog(t,3.75,4.1);
+    const pulse = 1 + 0.03*Math.sin(prog(t,3.7,3.95)*Math.PI);
+    $('reel').style.transform = `scale(${pulse * (1 + 0.02*prog(t,3.9,5.1))})`;
+    $('reel').style.filter = `drop-shadow(0 0 ${lerp(0,28,lock)}px rgba(232,180,70,.45))`;
+  }
+
+  if (S3){
+    $('bg').style.opacity = 1;
+    ribbons(t, {in:4.85, z:lerp(40,140,prog(t,5.1,7.3)), rx:-6, ry:lerp(10,4,prog(t,5.1,7.3)), rz:lerp(6,3,prog(t,5.1,7.3))});
+    typeIn(dateCh, t, 5.3, 0.045);
+    // botão: contorno desenhando
+    const rect = $('togRect'); const L = rect.getTotalLength();
+    rect.style.strokeDasharray = L; rect.style.strokeDashoffset = L*(1-eInOut(prog(t,5.95,6.3)));
+    rect.style.fillOpacity = prog(t,6.1,6.3);
+    const k = prog(t,6.15,6.3), slide = eInOut(prog(t,6.42,6.72));
+    $('knob').style.opacity = k;
+    $('knob').style.transform = `scale(${eBack(k)})`;
+    $('knob').style.left = lerp(30,440,slide) + 'px';
+    const on = prog(t,6.5,6.78);
+    $('on').style.opacity = on;
+    $('on').style.transform = `scale(${lerp(.35,1,eBack(on,1.4))})`;
+    const glow = prog(t,6.72,6.95);
+    $('tog').style.filter = `drop-shadow(0 0 ${glow*30}px rgba(232,180,70,.5))`;
+  }
+
+  if (S4){
+    const s = prog(t,7.42,7.9);
+    $('seal').style.opacity = s;
+    $('seal').style.transform = `scale(${lerp(.86,1,eBack(s,1.2)) * (1+0.025*prog(t,7.9,9.8))})`;
+    $('seal').style.filter = `blur(${(1-s)*10}px)`;
+    $('sealGlowBg').style.opacity = eOut3(prog(t,7.6,8.3));
+    $('sweepBar').style.left = lerp(-60,140,eInOut(prog(t,7.95,8.6))) + '%';
+    const z = prog(t,8.15,8.5);
+    $('zap').style.opacity = z;
+    $('zap').style.transform = `translateY(${(1-eOut3(z))*120}px) scale(${lerp(.7,1,eBack(z,1.6))})`;
+  }
+};
+
+window.ready = document.fonts.ready.then(() => {
+  const probe = document.createElement('div'); probe.className='rib'; probe.style.visibility='hidden';
+  probe.innerHTML = `<div class="txt">${unit}</div>`; document.body.appendChild(probe);
+  unitW = probe.querySelector('.txt').getBoundingClientRect().width; probe.remove();
+  return Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => i.onload = r)));
+}).then(() => window.seek(0));
+</script>
+</body>
+</html>
