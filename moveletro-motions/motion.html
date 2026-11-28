@@ -64,6 +64,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
   <!-- cena relógio -->
   <div id="sC" class="abs scene" style="background:#000">
     <div id="cLbl" class="row anton" style="top:380px;font-size:120px"></div>
+    <div id="cLbl2" class="row anton" style="top:520px;font-size:110px"></div>
     <svg id="clock" class="abs" viewBox="-300 -300 600 600">
       <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF3A6"/><stop offset=".5" stop-color="#FFD21F"/><stop offset="1" stop-color="#E6A800"/></linearGradient></defs>
       <circle r="285" fill="#0b0900" stroke="url(#cg)" stroke-width="22"/>
@@ -72,7 +73,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
       <line id="mHand" x1="0" y1="30" x2="0" y2="-225" stroke="#FFD21F" stroke-width="14" stroke-linecap="round"/>
       <circle r="22" fill="url(#cg)"/>
     </svg>
-    <div id="digital" class="row anton yel glow">19H30</div>
+    <div id="digital" class="row anton yel glow"></div>
   </div>
 
   <!-- cena botão -->
@@ -117,9 +118,14 @@ const R = {
     t: { lbl: 'Hoje é', lblAt: 0.5, big: 'Black', bigAt: 0.95, small: 'Friday', smallAt: 1.28, logoAt: 1.7 },
     o: { l1: 'Vem aproveitar', l2: 'as ofertas', at: 2.95, onAt: 3.45 },
     f: { at: 4.45, zapAt: 4.56 } },
+  sabado: { dur: 12.4, scenes: [['sT', 0, 4.2], ['sC', 4.2, 7.95], ['sO', 7.95, 9.8], ['sF', 9.8, 12.4]],
+    t: { lbl: 'Atenção!', lblAt: 0.5, big: 'Black', bigAt: 1.62, small: 'Friday', smallAt: 1.9, big2: 'Prorrogada', big2At: 3.15, big2Size: 200, big2Top: 965 },
+    c: { at: 4.2, lbl: 'Neste sábado', lblYel: true, lbl2: 'Lojas abertas até', lbl2At: 5.25, land: 6.78, h: 14, m: 0, digital: '14H', clockTop: 680, digitalTop: 1330 },
+    o: { l1: 'Corre pra aproveitar', l2: 'as promoções', at: 7.95, onAt: 8.9 },
+    f: { at: 9.8, zapAt: 9.88 } },
   horario: { dur: 11.2, scenes: [['sT', 0, 3.35], ['sC', 3.35, 5.85], ['sO', 5.85, 8.7], ['sF', 8.7, 11.2]],
     t: { lbl: 'Hoje', lblAt: 0.5, big: 'Horário', bigAt: 2.0, big2: 'Estendido', big2At: 2.34, bigTop: 600 },
-    c: { at: 3.35, lbl: 'Aberta até', land: 4.84 },
+    c: { at: 3.35, lbl: 'Aberta até', land: 4.84, h: 19, m: 30, digital: '19H30' },
     o: { l1: 'Aproveite as promoções', l2: 'da Black Friday', at: 5.85, onAt: 7.5 },
     f: { at: 8.7, zapAt: 9.3 } },
 }[V];
@@ -159,10 +165,15 @@ const lblCh = split($('tLbl'), T.lbl);
 $('tBig').textContent = T.big;
 const smallCh = T.small ? split($('tSmall'), T.small) : [];
 if (T.big2) $('tBig2').textContent = T.big2;
+if (T.big2Size) $('tBig2').style.fontSize = T.big2Size + 'px';
+if (T.big2Top) $('tBig2').style.top = T.big2Top + 'px';
 if (T.bigTop) { $('tLbl').style.top = (T.bigTop - 120) + 'px'; $('tBig').style.top = T.bigTop + 'px'; $('tBig2').style.top = (T.bigTop + 300) + 'px'; }
 if (!T.logoAt) $('tLogo').style.display = 'none';
 const oCh1 = split($('oLbl'), R.o.l1), oCh2 = split($('oLbl2'), R.o.l2);
-if (R.c) { split($('cLbl'), R.c.lbl);
+if (R.c) { if (R.c.lblYel) $('cLbl').classList.add('yel'); split($('cLbl'), R.c.lbl); split($('cLbl2'), R.c.lbl2 || '');
+  $('digital').textContent = R.c.digital;
+  if (R.c.clockTop) $('clock').style.top = R.c.clockTop + 'px';
+  if (R.c.digitalTop) $('digital').style.top = R.c.digitalTop + 'px';
   for (let i = 0; i < 60; i++) { const a = i * 6 * Math.PI / 180, big = i % 5 === 0;
     const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
     l.setAttribute('x1', Math.sin(a) * (big ? 222 : 240)); l.setAttribute('y1', -Math.cos(a) * (big ? 222 : 240));
@@ -191,11 +202,11 @@ window.seek = t => {
       $('tLogo').style.transform = `translateY(${(1 - eOut3(u)) * 160}px) scale(${lerp(.8, 1, eBack(u, 1.5)) * zoom})`; }
   }
   if (sid === 'sC') {
-    const C = R.c; typeIn([...$('cLbl').children], t, C.at + 0.05, 0.04);
+    const C = R.c; typeIn([...$('cLbl').children], t, C.at + 0.05, 0.04); typeIn([...$('cLbl2').children], t, C.lbl2At || 99, 0.035);
     const ci = prog(t, C.at, C.at + 0.35); $('clock').style.transform = `scale(${eBack(ci, 1.3)}) rotate(${(1 - ci) * -30}deg)`; $('clock').style.opacity = ci;
     // ponteiros giram rápido e travam em 7:30 (19h30)
     const u = eOut3(prog(t, C.at + 0.15, C.land));
-    const mTarget = 180 + 360 * 6, hTarget = 225 + 360;   // 7:30 -> minutos em 180°, horas em 225°
+    const mTarget = C.m * 6 + 360 * 6, hTarget = (C.h % 12) * 30 + C.m * 0.5 + 360;   // ex.: 19h30 -> minutos 180°, horas 225°
     $('mHand').setAttribute('transform', `rotate(${lerp(0, mTarget, u)})`);
     $('hHand').setAttribute('transform', `rotate(${lerp(-120, hTarget, u)})`);
     const lk = prog(t, C.land, C.land + 0.25);
