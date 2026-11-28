@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>MantaMix</title>
+<style>
+@font-face{font-family:Anton;src:url(/amecon-blackfriday/node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Mont;src:url(/amecon-blackfriday/node_modules/@fontsource/montserrat/files/montserrat-latin-800-normal.woff2) format('woff2');font-weight:800}
+/* paleta Rejuntamix / MantaMix: preto, laranja, amarelo-laranja, branco */
+:root{--or:#F37021;--am:#F7A21B;--pt:#141210;--vh:#7A1414}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:transparent}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;color:#fff;font-family:Mont,sans-serif}
+.abs{position:absolute}
+.row{position:absolute;left:0;right:0;display:flex;justify-content:center;align-items:center}
+.anton{font-family:Anton,sans-serif;text-transform:uppercase;line-height:1;white-space:nowrap}
+#gl{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#lAm{left:32px;top:92px;width:290px;filter:drop-shadow(0 8px 18px rgba(0,0,0,.5))}
+#lRj{right:32px;top:88px;width:300px;filter:drop-shadow(0 8px 18px rgba(0,0,0,.5))}
+#parc{left:0;right:0;top:182px;text-align:center;font-weight:800;font-size:26px;letter-spacing:3px;text-transform:uppercase;text-shadow:0 2px 6px rgba(0,0,0,.8)}
+/* legenda */
+#cap{left:60px;right:60px;top:1170px;display:flex;justify-content:center;flex-wrap:wrap;gap:0 20px}
+#cap span{display:inline-block;font-weight:800;font-size:68px;line-height:1.12;text-transform:uppercase;color:#fff;-webkit-text-stroke:12px #000;paint-order:stroke fill;text-shadow:0 6px 18px rgba(0,0,0,.5)}
+#cap span.on{color:var(--am)}
+/* cartões */
+.card{position:absolute;left:70px;right:70px;top:1330px;display:none;border-radius:34px;background:rgba(20,18,16,.92);border:4px solid var(--or);
+  box-shadow:0 20px 50px rgba(0,0,0,.5);padding:26px 34px 30px;overflow:hidden}
+.card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:18px;background:linear-gradient(180deg,var(--am),var(--or))}
+.card .k{font-weight:800;font-size:34px;letter-spacing:2px;text-transform:uppercase;color:var(--am);margin-left:14px}
+.card .v{font-family:Anton,sans-serif;font-size:118px;line-height:1.05;margin-left:14px;color:#fff;white-space:nowrap}
+.card .v small{font-size:.5em;color:var(--am);margin-left:8px}
+.card .s{font-weight:800;font-size:30px;color:rgba(255,255,255,.85);margin:6px 0 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0 0 14px}
+.chips span{font-weight:800;font-size:30px;padding:8px 20px;border-radius:999px;background:var(--or);color:#fff}
+.chips.no span{background:#3a3532;color:#ffb3a0}
+/* chip da demão */
+#demao{left:70px;top:330px;display:none;padding:12px 30px 14px;border-radius:18px;background:linear-gradient(180deg,var(--am),var(--or));color:var(--pt);font-size:84px;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+#orig{top:330px;display:none}
+#orig div{padding:14px 34px;border-radius:20px;background:var(--pt);border:4px solid var(--am);font-size:80px;color:#fff}
+#fim{display:none}
+#zap{left:250px;top:1180px;width:580px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.6))}
+#shade{left:0;right:0;top:0;height:1920px;background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,.2) 30%,rgba(0,0,0,.45) 60%,rgba(0,0,0,.85));opacity:0}
+</style>
+<script type="importmap">{"imports":{"three":"/amecon-blackfriday/node_modules/three/build/three.module.js","three/addons/":"/amecon-blackfriday/node_modules/three/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="shade" class="abs"></div>
+  <canvas id="gl"></canvas>
+  <img id="lAm" class="abs" src="assets/logo-amecon-placa.png">
+  <img id="lRj" class="abs" src="assets/logo-rejuntamix.png">
+  <div id="parc" class="abs">Amecon <span style="color:var(--am)">+</span> Rejuntamix</div>
+
+  <div id="demao" class="abs anton"></div>
+  <div id="orig" class="row anton"><div>100% <span style="color:var(--am)">original</span></div></div>
+
+  <div id="cPrep" class="card"><div class="k">Antes de aplicar</div><div class="s" style="font-size:40px;margin-top:10px">Superfície limpa, seca e sem pó.<br><span style="color:var(--am)">Umedeça a área</span> antes da 1ª demão.</div></div>
+  <div id="cCons" class="card"><div class="k">Consumo aproximado</div><div class="v">1,2 a 1,4<small>kg/m²</small></div><div class="s">em 3 demãos</div></div>
+  <div id="cDil" class="card"><div class="k">Diluição</div><div class="v">até 10%<small>de água</small></div><div class="s">opcional · misture bem antes de usar</div></div>
+  <div id="cCruz" class="card"><div class="k">Aplicação</div><div class="v">Demãos<small>cruzadas</small></div><div class="s">rolo de lã, trincha ou pincel</div></div>
+  <div id="c3h" class="card"><div class="k">Entre uma demão e outra</div><div class="v">3 horas<small>de secagem</small></div></div>
+  <div id="cR45" class="card"><div class="k">Rendimento · balde 4,5 kg</div><div class="v">3,2 a 3,75<small>m²</small></div><div class="s">em 3 demãos</div></div>
+  <div id="cR18" class="card"><div class="k">Rendimento · balde 18 kg</div><div class="v">12,9 a 15<small>m²</small></div><div class="s">superfície porosa ou irregular consome mais</div></div>
+  <div id="c48" class="card"><div class="k">Pronto pra água</div><div class="v">48 horas<small>estanque</small></div><div class="s">revestir ou pintar só após 72 h</div></div>
+  <div id="cUso" class="card"><div class="k">Onde usar</div><div class="chips"><span>Lajes</span><span>Telhados</span><span>Calhas</span><span>Paredes externas</span><span>Banheiros</span><span>Áreas de serviço</span></div>
+    <div class="k" style="margin-top:18px;color:#ff9b80">Não usar em</div><div class="chips no"><span>Caixa d'água</span><span>Áreas de tráfego</span><span>Sobre tinta</span></div></div>
+
+  <div id="fim" class="abs" style="inset:0">
+    <div class="row anton" style="top:250px;font-size:84px">Disponível na</div>
+    <img src="assets/logo-amecon-placa.png" class="abs" style="left:190px;top:350px;width:700px;filter:drop-shadow(0 12px 24px rgba(0,0,0,.5))">
+    <img id="zap" class="abs" src="assets/chama-no-zap.png">
+  </div>
+  <div id="cap" class="abs"></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const $ = id => document.getElementById(id);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, u) => a + (b - a) * u;
+const eOut3 = u => 1 - Math.pow(1 - u, 3);
+const eInOut = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+const eBack = (u, s = 1.6) => 1 + (s + 1) * Math.pow(u - 1, 3) + s * Math.pow(u - 1, 2);
+
+const MAPA = await (await fetch('bruto/mapa.json')).json();
+const CAP = await (await fetch('legenda.json')).json();
+const HOLD = 1.8;                                   // congela o último quadro no fechamento
+window.DURATION = MAPA.dur + HOLD;
+// tempo do vídeo original -> tempo da edição
+const M = s => { for (const g of MAPA.seg) if (s >= g.a && s <= g.b) return g.t + (s - g.a) / g.sp; return s < MAPA.seg[0].a ? 0 : MAPA.dur; };
+const W = (a, b) => [M(a), M(b)];
+
+// ------------- roteiro (tempos do vídeo original) -------------
+const LATAS = [ { t: W(6.3, 11.3), y: 1080, s: 1.0 }, { t: W(38.2, 41.4), y: 1060, s: 0.95 }, { t: [M(128.15), MAPA.dur + HOLD], y: 860, s: 0.78 } ];
+const CARDS = [ ['cPrep', W(20.3, 23.4)], ['cCons', W(23.45, 38.1)], ['cDil', W(54.2, 64.6)], ['cCruz', W(64.7, 73.6)], ['c3h', W(73.8, 80.0)],
+  ['cR45', [M(80.0), M(80.0) + 2.6]], ['cR18', [M(80.0) + 2.6, M(108.6)]], ['c48', W(113.0, 119.7)], ['cUso', W(121.5, 128.1)] ];
+const DEMAO = [ ['1ª demão', W(11.5, 20.2)], ['1ª demão', W(52.8, 64.6)], ['2ª demão', W(74.8, 108.6)], ['3ª demão', W(109.3, 113.0)] ];
+const ORIG = W(44.2, 47.6);
+const FIM = [M(128.15) + 0.2, MAPA.dur + HOLD];
+
+function inOut(t, a, b, din = 0.3, dout = 0.22) { if (t < a || t > b) return 0; return Math.min(eOut3(prog(t, a, a + din)), 1 - prog(t, b - dout, b)); }
+
+// ------------- lata 3D (textura desenrolada da embalagem) -------------
+const R = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, alpha: true, preserveDrawingBuffer: true });
+R.setSize(1080, 1920, false); R.setPixelRatio(1); R.setClearColor(0, 0);
+R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x2a1a10, 0.7));
+const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(4, 6, 8); scene.add(key);
+const rim = new THREE.DirectionalLight(0xffa040, 2.2); rim.position.set(-6, 3, -5); scene.add(rim);
+const cam = new THREE.PerspectiveCamera(20, 1080 / 1920, 0.1, 200); cam.position.set(0, 0, 60);
+const PX = 2 * 60 * Math.tan(THREE.MathUtils.degToRad(10)) / 1920;
+
+const tex = await new THREE.TextureLoader().loadAsync('assets/mantamix-textura.jpg');
+tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+const P = [[0, 0], [1.20, 0], [1.55, .04], [1.65, .12], [1.685, .31], [1.705, .79], [1.745, 1.75], [1.765, 2.23], [1.80, 2.45], [1.86, 2.62], [1.92, 2.80],
+  [1.97, 2.95], [2.00, 3.20], [2.00, 3.55], [1.95, 3.67], [1.86, 3.75], [1.88, 3.95], [1.89, 4.15], [1.86, 4.30], [1.80, 4.36], [1.6, 4.39], [0, 4.39]].map(([r, y]) => new THREE.Vector2(r, y));
+const geo = new THREE.LatheGeometry(P, 128, Math.PI, Math.PI * 2);
+const uv = geo.attributes.uv, pos = geo.attributes.position;
+for (let i = 0; i < uv.count; i++) uv.setY(i, clamp(pos.getY(i) / 4.39));
+const lata = new THREE.Group();
+const body = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.38, metalness: 0.05, clearcoat: 0.7, clearcoatRoughness: 0.2 }));
+body.position.y = -2.2; lata.add(body);
+const tampa = new THREE.Mesh(new THREE.CircleGeometry(1.6, 64), new THREE.MeshPhysicalMaterial({ color: 0x1e1814, roughness: 0.35, clearcoat: 0.8 }));
+tampa.rotation.x = -Math.PI / 2; tampa.position.y = 4.392 - 2.2; lata.add(tampa);
+const alca = new THREE.Mesh(new THREE.TorusGeometry(2.06, 0.03, 8, 64, Math.PI), new THREE.MeshStandardMaterial({ color: 0x151515, metalness: 0.8, roughness: 0.35 }));
+alca.rotation.set(Math.PI / 2 + 0.55, 0, 0); alca.position.y = 3.5 - 2.2; lata.add(alca);
+lata.visible = false; scene.add(lata);
+const base = 560 * PX / 4.39;    // ~560 px de altura
+
+// ------------- legenda -------------
+const capEl = $('cap');
+function legenda(t) {
+  let c = null;
+  for (let i = 0; i < CAP.length; i++) {
+    const a = M(CAP[i][0].s) - 0.05, e = M(CAP[i].at(-1).e) + 0.6, n = i + 1 < CAP.length ? M(CAP[i + 1][0].s) - 0.05 : 1e9;
+    if (t >= a && t < Math.min(e, n)) { c = CAP[i]; break; } }
+  if (!c) { capEl.style.opacity = 0; return; }
+  if (capEl.dataset.k != c[0].s) { capEl.dataset.k = c[0].s; capEl.innerHTML = c.map(w => `<span>${w.w}</span>`).join(''); }
+  [...capEl.children].forEach((sp, i) => { const s = M(c[i].s), n = i + 1 < c.length ? M(c[i + 1].s) : 1e9;
+    sp.classList.toggle('on', t >= s - 0.03 && t < n - 0.03); sp.style.transform = `scale(${t >= s - 0.03 ? lerp(1.15, 1, prog(t, s - 0.03, s + 0.1)) : 1})`; });
+  const u = prog(t, M(c[0].s) - 0.05, M(c[0].s) + 0.08); capEl.style.opacity = u; capEl.style.transform = `translateY(${(1 - u) * 20}px)`;
+}
+
+window.seek = t => {
+  // logos
+  const lg = prog(t, 0.2, 0.6);
+  $('lAm').style.opacity = lg; $('lAm').style.transform = `translateX(${(1 - eOut3(lg)) * -120}px)`;
+  $('lRj').style.opacity = lg; $('lRj').style.transform = `translateX(${(1 - eOut3(lg)) * 120}px)`;
+  $('parc').style.opacity = prog(t, 0.6, 1.0);
+  // cartões
+  let shade = 0;
+  for (const [id, [a, b]] of CARDS) { const v = inOut(t, a, b), u = prog(t, a, a + 0.35), el = $(id);
+    el.style.display = v > 0 ? 'block' : 'none'; el.style.opacity = v; shade = Math.max(shade, v * 0.55);
+    el.style.transform = `translateY(${(1 - eOut3(u)) * 140}px) scale(${lerp(.9, 1, eBack(u, 1.4))})`; }
+  // demão
+  let dm = null; for (const [txt, [a, b]] of DEMAO) if (t >= a && t <= b) dm = [txt, a, b];
+  if (dm) { const el = $('demao'); el.textContent = dm[0]; el.style.display = 'block'; const v = inOut(t, dm[1], dm[2]), u = prog(t, dm[1], dm[1] + 0.3);
+    el.style.opacity = v; el.style.transform = `translateX(${(1 - eOut3(u)) * -300}px) rotate(-3deg)`; } else $('demao').style.display = 'none';
+  // 100% original
+  { const v = inOut(t, ...ORIG), u = prog(t, ORIG[0], ORIG[0] + 0.3); $('orig').style.display = v > 0 ? 'flex' : 'none'; $('orig').style.opacity = v;
+    $('orig').style.transform = `scale(${lerp(1.4, 1, eBack(u, 1.2))})`; $('orig').style.filter = `blur(${(1 - u) * 10}px)`; }
+  // fechamento
+  { const v = inOut(t, FIM[0], FIM[1], 0.35, 0.01); $('fim').style.display = v > 0 ? 'block' : 'none'; $('fim').style.opacity = v; shade = Math.max(shade, v * 0.9);
+    const z = prog(t, FIM[0] + 0.6, FIM[0] + 1.0); $('zap').style.opacity = z; $('zap').style.transform = `translateY(${(1 - eOut3(z)) * 120}px) scale(${lerp(.7, 1, eBack(z, 1.6))})`; }
+  $('shade').style.opacity = shade;
+  // lata 3D
+  let on = null; for (const L of LATAS) if (t >= L.t[0] && t <= L.t[1]) on = L;
+  if (on) {
+    const [a, b] = on.t, ui = prog(t, a, a + 0.6), uo = b > MAPA.dur ? 0 : prog(t, b - 0.3, b);
+    lata.visible = true;
+    lata.scale.setScalar(base * on.s * eBack(ui, 1.3) * (1 - eInOut(uo)) + 1e-4);
+    lata.position.set(0, (960 - on.y) * PX + Math.sin((t - a) * 2.2) * 8 * PX, 0);
+    lata.rotation.y = lerp(-Math.PI * 2.2, 0, eOut3(ui)) + Math.sin((t - a) * 1.3) * 0.38;
+    lata.rotation.x = 0.12; lata.rotation.z = Math.sin((t - a) * 1.7) * 0.03;
+    $('gl').style.display = 'block'; R.render(scene, cam); shade = Math.max(shade, 0.4 * (1 - uo));
+    $('shade').style.opacity = Math.max(parseFloat($('shade').style.opacity), 0.4 * (1 - uo) * eOut3(ui));
+  } else { lata.visible = false; $('gl').style.display = 'none'; }
+  legenda(t);
+  // legenda sobe quando há cartão ou lata na parte de baixo
+  capEl.style.top = t >= FIM[0] ? '1700px' : (on && on.y > 900) ? '320px' : '1170px';
+};
+window.seek(0); window.readyFlag = true;
+</script>
+</body>
+</html>
